@@ -1302,7 +1302,13 @@ const act={
   delrow(e){readForm();F.rows.splice(+e.dataset.v,1);P.dr={...F};F.kept=false;save();const y=scrollY;drawEdit();scrollTo(0,y);$("#addrow").focus({preventScroll:true})},
   delcase(e){if(!e.dataset.s){e.dataset.s=1;e.textContent="Ишончингиз комилми? Яна бир марта босинг";return}delete P.own[F.id];delete P.cs[F.id];delete P.dr;save();regroup();cases();scrollTo(0,0)},
   async copy(){const t=$("#bk");t.value=packData();t.select();let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){try{ok=document.execCommand("copy")}catch(e){}}told(ok?{ok:"Код нусхаланди. Уни ўзингизга хабар қилиб юборинг ёки файлга сақланг."}:{ok:"Код белгилаб қўйилди, уни қўлда нусхаланг."})},
-  dl(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([packData()],{type:"application/json"}));a.download="schyotlar-zahira.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);told({ok:"Файл юкланмалар папкасига тушади. Тушмаса, кодни нусхаланг."})},
+  async dl(){
+    if(window.claude){ // Claude саҳифасида файлни фақат шу рухсат орқали бериш мумкин
+      if(!saver)return told("Бу ерда файл сақлаб бўлмаяпти. «Кодни нусхалаш»ни босинг.");
+      try{await saver.save({filename:"schyotlar-zahira.json",data:packData()});told({ok:"Захира файли сақланди."})}
+      catch(e){told(e&&e.code==="declined"?"Файл сақланмади.":"Бу ерда файл сақлаб бўлмаяпти. «Кодни нусхалаш»ни босинг.")}
+      return}
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([packData()],{type:"application/json"}));a.download="schyotlar-zahira.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);told({ok:"Файл юкланмалар папкасига тушади. Тушмаса, кодни нусхаланг."})},
   restore(){told(unpack($("#bk").value.trim()))}, cs(e){scrollTo(0,0);startCase(+e.dataset.v)}, simnew(){P.sim=0;P.sl=[];save();scrollTo(0,0);startSim()},
   slot(e){const q=S.cur;if(q.a!=null)return;if(!q.D)q.D=e.dataset.v;else if(!q.K)q.K=e.dataset.v;else return;draw()},
   unslot(e){const q=S.cur;if(q.a!=null)return;q[e.dataset.v]="";draw()},
@@ -1329,6 +1335,7 @@ const boot=d=>{
   if(d&&d.S&&!d.S.over){S=d.S;if(S.m==="pairs")drawPairs();else if(S.cur){if(S.m==="speed"){if(S.cur.a!=null)nextSpeed();else draw();tick()}else draw()}else home()}
   else home();
 };
+let saver=null;if(window.claude&&window.claude.use)window.claude.use("downloads").then(d=>{saver=d}).catch(()=>{});
 const hot=window.claude&&window.claude.hot;
 // ўз сайтига қўйилганда: телефонга ўрнатиш ва интернетсиз очилиш
 if(location.protocol==="https:"&&!window.claude&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(()=>{const l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest";document.head.append(l)}).catch(()=>{});
