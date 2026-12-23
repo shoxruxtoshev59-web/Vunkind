@@ -119,7 +119,7 @@ h2{font-size:clamp(24px,4vw,32px);line-height:1.1;font-weight:800}
 .case h3{font-size:21px;line-height:1.2;margin:0 0 6px}.case p{line-height:1.5;max-width:70ch}.case p+p{margin-top:8px}.case ul{margin:8px 0 0;padding-left:22px;line-height:1.5;max-width:68ch}
 .src{font-size:15px;color:var(--soft)}
 .vd{display:inline-block;border-radius:6px;padding:3px 10px;font-weight:700;color:#fff;background:var(--ink);white-space:nowrap;font-size:15px}.vd.h{background:var(--yes)}.vd.y{background:var(--red2)}.vd.s{background:var(--file);color:var(--ink)}
-.fm{display:grid;gap:14px}.fm label,.fm .lb{display:block;font-weight:500;font-size:15px}
+[hidden]{display:none!important}.fm{display:grid;gap:14px}.fm label,.fm .lb{display:block;font-weight:500;font-size:15px}
 .fm input,.fm textarea,.fm select{display:block;width:100%;margin-top:5px;min-height:46px;border:2px solid var(--soft);border-radius:8px;background:#fff;color:var(--ink);padding:9px 11px;font:inherit;font-size:16px}
 .fm textarea{min-height:84px;resize:vertical;line-height:1.4}.fm :is(input,textarea,select):focus-visible{outline:3px solid var(--ok);outline-offset:1px;box-shadow:none}.fm [aria-invalid=true]{border-color:var(--red);background:#fdeae6}
 .sheet .fm>div.er{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.4fr);gap:10px;border-top:2px solid var(--steel2);padding:12px 0 4px;font-size:15px}.er .f{grid-column:1/-1}.sheet .er .hint{grid-column:1/-1;color:var(--soft);font-size:14px;font-weight:400;white-space:normal}.sheet .er .hint:empty{display:none}#c-new span{white-space:normal}
@@ -919,6 +919,7 @@ function home(){
   ${m?`<button class="line" data-a="fix">Хатоларим (${m})</button>`:""}
   <button class="line" data-a="list">Маълумотнома</button>
   <button class="line" data-a="guide">Қўлланма ва захира</button>
+  <button class="line" data-a="install" ${offer?"":"hidden"}>Телефонга ўрнатиш</button>
   <button class="line" data-a="sound" aria-pressed="${P.sound}">Товуш: ${P.sound?"ёқилган":"ўчирилган"}</button></div>
   <p>Код ва номлар 21-сон БҲМСнинг амалдаги таҳриридан олинган (рўйхат рақами 3593, 2025 йил 1 январдан кучда, 2026 йил 16 мартдаги ҳолати): <a href="https://lex.uz/uz/docs/7282737">lex.uz</a>. Унда счёт «ҳисобварақ» деб аталади. Проводкалар ҳам шу ҳужжатнинг корреспонденция жадвалларига мос. Энг кўп учрайдиган ${MAIN.length} та счёт ўйин учун танланган. Кейслардаги солиқ қисми Солиқ кодексидан олинган. ${canSave?"Натижалар шу браузерда сақланади.":"Бу браузер натижани сақлашга рухсат бермаяпти, саҳифа ёпилса, натижалар йўқолади."}</p></section>`;
 }
@@ -1231,7 +1232,8 @@ function guide(){
   <section class="sheet case"><h3>Ўзингиз тўлдириш</h3><p>Кейслар бўлимида «Янги кейс қўшиш»ни босинг ва ишингиздаги ҳолатни ёзинг. Нотўғри счёт кодини ўйин қабул қилмайди.</p><p>Қонун ёки ставка ўзгарса, тегишли кейсни очиб, «Таҳрирлаш»ни босинг. Асл матнга исталган пайтда қайтса бўлади. Амалдаги матн: <a href="https://lex.uz/docs/4674902">Солиқ кодекси</a>, <a href="https://lex.uz/uz/docs/7282737">21-сон БҲМС</a>.</p><div class="row"><button class="dk" data-a="edit" data-v="new">Янги кейс қўшиш</button></div></section>
   <section class="sheet case"><h3>Захира нусха</h3><p>Натижалар ва ўз кейсларингиз фақат шу браузерда туради. Браузер тозаланса ёки бошқа қурилмага ўтсангиз, захирадан тиклайсиз. Тиклаш борини ўчирмайди, иккаласини қўшади.</p><div class="row"><button class="dk" data-a="copy">Кодни нусхалаш</button><button class="dk" data-a="dl">Файлга сақлаш</button></div>
   <div class="fm" style="margin-top:18px"><label>Захира коди<textarea id="bk" spellcheck="false" placeholder="Тиклаш учун кодни шу ерга қўйинг"></textarea></label><label>Ёки захира файлини танланг<input type="file" id="bf" accept=".json,application/json"></label></div><div class="row"><button class="dk" data-a="restore">Коддан тиклаш</button></div><p id="bm" role="status" class="ok-msg"></p></section>
-  <section class="sheet case"><h3>Интернетсиз ишлатиш</h3><p>Ўйин битта index.html файлидан иборат. Уни компьютерга сақланг ва икки марта босиб очинг, интернет керак эмас. Файлни бошқа папкага кўчирсангиз, натижалар кўринмай қолиши мумкин, шунинг учун олдин захира олинг.</p></section>`;
+  ${site&&!asApp?`<section class="sheet case"><h3>Телефонга ўрнатиш</h3><p><b>Android, Chrome:</b> пастдаги тугмани босинг. Тугма чиқмаса, ⋮ менюсидан «Илова ўрнатиш» ёки «Бош экранга қўшиш»ни танланг.</p><p><b>iPhone, Safari:</b> «Улашиш» белгисини босиб, «Бош экранга қўшиш»ни танланг.</p><p>Натижаларингиз иловада кўринмаса, аввал шу ердан захира коди олинг ва иловада тикланг.</p><div class="row"><button class="dk" data-a="install" ${offer?"":"hidden"}>Телефонга ўрнатиш</button></div></section>`:""}
+  <section class="sheet case"><h3>Интернетсиз ишлатиш</h3>${site?"<p>Бир марта очилгандан кейин ўйин интернетсиз ҳам очилади.</p>":""}<p>Ўйин битта index.html файлидан иборат. Уни компьютерга сақланг ва икки марта босиб очинг, интернет керак эмас. Файлни бошқа папкага кўчирсангиз, натижалар кўринмай қолиши мумкин, шунинг учун олдин захира олинг.</p></section>`;
   $("#bf").addEventListener("change",async e=>{const f=e.target.files[0];if(f)told(unpack(await f.text()))});
 }
 function told(r){const m=$("#bm");m.textContent=r.ok||r;m.style.color=r.ok?"":"var(--red2)";m.scrollIntoView({block:"nearest"})}
@@ -1296,7 +1298,8 @@ const start=(m,l)=>{scrollTo(0,0);m==="speed"?speed(l):m==="pairs"?pairs(l):lear
 const act={
   home(){home();scrollTo(0,0)}, list(){tab="acc";list();scrollTo(0,0)}, reports(){reports();scrollTo(0,0)},
   tab(e){tab=e.dataset.v;list();scrollTo(0,0);$("#tb-"+tab).focus({preventScroll:true})},
-  ops(){scrollTo(0,0);startOps()}, lines(){scrollTo(0,0);startLn()}, sim(){scrollTo(0,0);startSim()}, cases(){cases();scrollTo(0,0)}, guide(){guide();scrollTo(0,0)},
+  ops(){scrollTo(0,0);startOps()}, lines(){scrollTo(0,0);startLn()}, sim(){scrollTo(0,0);startSim()}, async install(){if(!offer)return;const a=offer;offer=null;a.prompt();await a.userChoice;document.querySelectorAll("[data-a=install]").forEach(b=>b.hidden=true)},
+  cases(){cases();scrollTo(0,0)}, guide(){guide();scrollTo(0,0)},
   edit(e){openEdit(e.dataset.v);scrollTo(0,0)}, savecase(){saveCase()}, dropdraft(){const id=F.id;delete P.dr;save();openEdit(CASES.some(c=>c.id===id)?id:"new")},
   addrow(){readForm();F.rows.push(["","","",""]);P.dr={...F};F.kept=false;save();drawEdit();const r=app.querySelectorAll(".er");r[r.length-1].querySelector("input").focus()},
   delrow(e){readForm();F.rows.splice(+e.dataset.v,1);P.dr={...F};F.kept=false;save();const y=scrollY;drawEdit();scrollTo(0,y);$("#addrow").focus({preventScroll:true})},
@@ -1338,7 +1341,10 @@ const boot=d=>{
 let saver=null;if(window.claude&&window.claude.use)window.claude.use("downloads").then(d=>{saver=d}).catch(()=>{});
 const hot=window.claude&&window.claude.hot;
 // ўз сайтига қўйилганда: телефонга ўрнатиш ва интернетсиз очилиш
-if(location.protocol==="https:"&&!window.claude&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(()=>{const l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest";document.head.append(l)}).catch(()=>{});
+let offer=null;const site=location.protocol==="https:"&&!window.claude&&"serviceWorker" in navigator,asApp=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+if(site)navigator.serviceWorker.register("sw.js").then(()=>{for(const [rel,href] of [["manifest","manifest.webmanifest"],["apple-touch-icon","icon-192.png"]]){const l=document.createElement("link");l.rel=rel;l.href=href;document.head.append(l)}}).catch(()=>{});
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();offer=e;document.querySelectorAll("[data-a=install]").forEach(b=>b.hidden=false)});
+addEventListener("appinstalled",()=>{offer=null;document.querySelectorAll("[data-a=install]").forEach(b=>b.hidden=true)});
 if(hot&&hot.snapshot)hot.snapshot(()=>({S}));
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
 }
